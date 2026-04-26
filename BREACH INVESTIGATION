@@ -1,0 +1,62 @@
+Weekly Breach Investigation
+Breach: PhantomRPC Architectural Vulnerability — April 2026
+Analyst: Jamal Mahmoad
+Date: 2026-04-27
+
+1. Executive Summary
+PhantomRPC is a newly identified architectural vulnerability in Windows Remote Procedure Call (RPC) that enables local privilege escalation to SYSTEM-level access.
+Disclosed at Black Hat Asia 2026 by Kaspersky researcher Haidar Kabibo, the flaw affects all versions of Windows. Unlike memory corruption bugs
+PhantomRPC exploits a design weakness in how the RPC runtime (rpcrt4.dll) handles connections to unavailable servers, allowing attackers to impersonate privileged clients.
+
+2. Attack Timeline
+Sep 19, 2025: Reported to Microsoft Security Response Center (MSRC).
+
+Oct 2025: Microsoft classified as moderate severity, citing reliance on SeImpersonatePrivilege.
+
+Apr 24, 2026: Research presented at Black Hat Asia, detailing five exploitation paths.
+
+Exploitation Paths:
+
+gpupdate.exe coercion – SYSTEM escalation via Group Policy Client RPC calls.
+
+Microsoft Edge startup – Escalation from Network Service to Administrator during browser launch.
+
+WDI background service – Automated SYSTEM-level escalation via periodic RPC polling.
+
+ipconfig.exe & DHCP Client – Escalation from Local Service to Administrator when DHCP is disabled.
+
+w32tm.exe & Windows Time – Privilege escalation via spoofed named pipe endpoint.
+
+3. MITRE ATT&CK Mapping
+Tactic	Technique	ID
+Privilege Escalation	Access Token Manipulation	T1134
+Privilege Escalation	Abuse Elevation Control Mechanism	T1548
+Defense Evasion	Masquerading / Fake Endpoints	T1036
+Execution	Command and Scripting Interpreter	T1059
+
+
+4. Detection Opportunities
+Log Sources:
+
+ETW-based RPC telemetry
+
+Windows Event Logs (Event ID 1)
+
+Detection Rules:
+
+Alert on RPC_S_SERVER_UNAVAILABLE errors combined with high impersonation levels.
+
+Monitor suspicious use of RpcImpersonateClient API.
+
+5. Recommended Mitigations
+Enable disabled services (e.g., TermService) to prevent endpoint hijacking.
+
+Restrict SeImpersonatePrivilege to essential processes only.
+
+Deploy RPC monitoring and alerting for anomalous impersonation behavior.
+
+Analyst Notes
+PhantomRPC highlights a critical architectural flaw in Windows RPC
+Despite Microsoft’s classification as moderate severity and lack of patch, the vulnerability allows attackers to escalate privileges from low-level accounts to SYSTEM
+Organizations should proactively monitor RPC activity, restrict impersonation privileges
+and leverage Kaspersky’s released tools to audit environments for exploitable patterns
